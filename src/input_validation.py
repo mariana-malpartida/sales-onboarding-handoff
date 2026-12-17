@@ -39,8 +39,8 @@ class HandoffInput(BaseModel):
     @field_validator("hubspot_deal_id")
     @classmethod
     def validate_deal_id(cls, value: str) -> str:
-        if not value.isdigit():
-            raise ValueError("must contain digits only")
+        if not re.fullmatch(r"[0-9]+", value):
+            raise ValueError("must contain only digits 0-9")
         return value
 
     @field_validator("client_name", "sales_rep")
@@ -74,6 +74,8 @@ class HandoffInput(BaseModel):
     @field_validator("tpvs", "cash_closing_tpvs")
     @classmethod
     def validate_tpv_list(cls, value: list[str]) -> list[str]:
+        if any(not tpv.strip() for tpv in value):
+            raise ValueError("must not contain blank TPV names")
         if len(value) != len(set(value)):
             raise ValueError("must not contain repeated TPVs")
         return value
@@ -81,8 +83,8 @@ class HandoffInput(BaseModel):
     @field_validator("call_notes")
     @classmethod
     def validate_call_notes(cls, value: str) -> str:
-        if len(value) < 30:
-            raise ValueError("must contain at least 30 characters")
+        if len(value.strip()) < 30:
+            raise ValueError("must contain at least 30 characters after trimming leading and trailing spaces")
         return value
 
 
@@ -145,6 +147,8 @@ def load_and_validate_input(path: str | Path) -> HandoffInput:
     try:
         with Path(path).open("r", encoding="utf-8") as input_file:
             data = json.load(input_file)
+    except FileNotFoundError as exc:
+        raise InputValidationError([f"input file: does not exist: {path}"]) from exc
     except json.JSONDecodeError as exc:
         raise InputValidationError([f"input file: must contain valid JSON ({exc.msg})"]) from exc
     except UnicodeDecodeError as exc:

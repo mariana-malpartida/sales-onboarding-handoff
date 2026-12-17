@@ -85,3 +85,58 @@ def test_short_call_notes_are_rejected() -> None:
         validate_input(data)
 
     assert "call_notes" in str(raised.value)
+
+
+def test_call_notes_length_is_checked_after_trimming() -> None:
+    data = read_example("input_valid.json")
+    data["call_notes"] = " " * 20 + "a" * 29 + " " * 20
+
+    with pytest.raises(InputValidationError) as raised:
+        validate_input(data)
+
+    assert "call_notes" in str(raised.value)
+
+
+@pytest.mark.parametrize("field", ["tpvs", "cash_closing_tpvs"])
+def test_blank_tpv_names_are_rejected(field: str) -> None:
+    data = read_example("input_valid.json")
+    data[field] = ["TPV-01", "   "]
+
+    with pytest.raises(InputValidationError) as raised:
+        validate_input(data)
+
+    assert field in str(raised.value)
+
+
+@pytest.mark.parametrize("deal_id", ["１２３", "12A", "12.0", "-12"])
+def test_deal_id_accepts_only_ascii_digits(deal_id: str) -> None:
+    data = read_example("input_valid.json")
+    data["hubspot_deal_id"] = deal_id
+
+    with pytest.raises(InputValidationError) as raised:
+        validate_input(data)
+
+    assert "hubspot_deal_id" in str(raised.value)
+
+
+def test_missing_input_file_raises_clear_error(tmp_path: Path) -> None:
+    missing_path = tmp_path / "does-not-exist.json"
+
+    with pytest.raises(InputValidationError) as raised:
+        load_and_validate_input(missing_path)
+
+    assert "input file" in str(raised.value)
+    assert "does not exist" in str(raised.value)
+
+
+@pytest.mark.parametrize(
+    "requirement_field",
+    ["integration_token_received", "bank_fuc_received", "hardware_ready_to_ship"],
+)
+def test_each_requirement_field_accepts_false(requirement_field: str) -> None:
+    data = read_example("input_valid.json")
+    data[requirement_field] = False
+
+    handoff = validate_input(data)
+
+    assert getattr(handoff, requirement_field) is False
