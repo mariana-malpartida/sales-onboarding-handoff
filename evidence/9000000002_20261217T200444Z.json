@@ -1,0 +1,35 @@
+{
+  "input": {
+    "hubspot_deal_id": "9000000002",
+    "client_name": "Bar Nube",
+    "sales_rep": "Clara",
+    "call_date": "2026-12-14",
+    "pos_system": "OldTill",
+    "integration_token_received": "yes",
+    "bank_fuc_received": true,
+    "hardware_ready_to_ship": true,
+    "tpvs": [
+      "TPV-01",
+      "TPV-02"
+    ],
+    "cash_closing_tpvs": [
+      "TPV-05"
+    ]
+  },
+  "raw_llm_response": null,
+  "validation_result": {
+    "input": {
+      "status": "invalid",
+      "errors": [
+        "pos_system: must be one of the integrated POS systems: TableFox, ServiPoint, BarraOS",
+        "integration_token_received: Input should be a valid boolean",
+        "call_notes: Field required",
+        "cash_closing_tpvs: every TPV must also be in tpvs; not found: TPV-05"
+      ]
+    },
+    "llm": "not_run",
+    "final": "not_run"
+  },
+  "airtable_result": null,
+  "error": "Input validation failed:\n- pos_system: must be one of the integrated POS systems: TableFox, ServiPoint, BarraOS\n- integration_token_received: Input should be a valid boolean\n- call_notes: Field required\n- cash_closing_tpvs: every TPV must also be in tpvs; not found: TPV-05"
+}

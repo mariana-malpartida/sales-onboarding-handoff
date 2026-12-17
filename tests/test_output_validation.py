@@ -1,14 +1,17 @@
 import copy
+import json
+from pathlib import Path
 
 import pytest
 
-from src.output_validation import OutputValidationError, validate_llm_result
+from src.output_validation import OutputValidationError, validate_final_record, validate_llm_result
 
 
 CALL_NOTES = (
     "The TableFox integration does not sync discounts and they use them every day. "
     "Clara will ask the owner to reorganise the menu. Someone has to review it."
 )
+ROOT = Path(__file__).parents[1]
 
 
 def valid_result() -> dict:
@@ -97,3 +100,24 @@ def test_invalid_status_and_inconsistent_fields_are_rejected_together() -> None:
         validate_llm_result(result, CALL_NOTES)
 
     assert "connectivity" in str(raised.value)
+
+
+def test_valid_final_record_is_accepted() -> None:
+    record = json.loads((ROOT / "examples/output_valid.json").read_text(encoding="utf-8"))
+
+    validated = validate_final_record(record)
+
+    assert validated.fields.handoff_status == "Ready with open points"
+    assert validated.fields.validation_status == "Unvalidated"
+
+
+def test_rejected_final_record_is_not_accepted() -> None:
+    record = json.loads((ROOT / "examples/output_rejected.json").read_text(encoding="utf-8"))
+
+    with pytest.raises(OutputValidationError) as raised:
+        validate_final_record(record)
+
+    message = str(raised.value)
+    assert "fields.sales_rep" in message
+    assert "handoff_status" in message
+    assert "validation_status" in message

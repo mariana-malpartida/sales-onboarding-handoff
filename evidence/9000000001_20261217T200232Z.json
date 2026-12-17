@@ -1,0 +1,34 @@
+{
+  "input": {
+    "hubspot_deal_id": "9000000001",
+    "client_name": "Casa Lumbre",
+    "sales_rep": "Clara",
+    "call_date": "2026-12-14",
+    "pos_system": "TableFox",
+    "integration_token_received": true,
+    "bank_fuc_received": true,
+    "hardware_ready_to_ship": true,
+    "tpvs": [
+      "TPV-01",
+      "TPV-02",
+      "TPV-03"
+    ],
+    "cash_closing_tpvs": [
+      "TPV-01",
+      "TPV-03"
+    ],
+    "call_notes": "The TableFox integration does not sync discounts and they use them every day. Menu in the POS has no categories, all items are in one list. Clara will ask the owner to reorganise it. Wifi is fine in the dining room and the terrace. Someone has to send the owner the list of missing features.",
+    "estimated_go_live": "2027-01-18"
+  },
+  "raw_llm_response": "{\"checks\":{\"pos_integration_gap\":{\"status\":\"blocker\",\"description\":\"The integration does not sync discounts needed by the client.\",\"evidence\":\"The TableFox integration does not sync discounts and they use them every day.\"},\"menu_structure\":{\"status\":\"blocker\",\"description\":\"The POS menu has no categories and all items are in one list.\",\"evidence\":\"Menu in the POS has no categories, all items are in one list.\"},\"connectivity\":{\"status\":\"no_issue\",\"description\":null,\"evidence\":\"Wifi is fine in the dining room and the terrace.\"},\"printer_compatibility\":{\"status\":\"not_mentioned\",\"description\":null,\"evidence\":null}},\"other_blockers\":[],\"tasks\":[{\"description\":\"Ask the owner to reorganize the POS menu.\",\"owner\":\"Clara\",\"evidence\":\"Clara will ask the owner to reorganise it.\"},{\"description\":\"Send the owner the list of missing features.\",\"owner\":null,\"evidence\":\"Someone has to send the owner the list of missing features.\"}]}",
+  "validation_result": {
+    "input": "valid",
+    "llm": "valid",
+    "final": "valid"
+  },
+  "airtable_result": {
+    "dry_run": true,
+    "sent": false
+  },
+  "error": null
+}

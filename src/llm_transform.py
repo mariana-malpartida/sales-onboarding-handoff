@@ -38,6 +38,10 @@ Return empty lists when there are no other blockers or tasks."""
 class LLMTransformError(RuntimeError):
     """Raised when the LLM cannot produce a valid contract result."""
 
+    def __init__(self, message: str, raw_response: str | None = None):
+        self.raw_response = raw_response
+        super().__init__(message)
+
 
 def _default_client() -> Any:
     if not OPENAI_API_KEY:
@@ -81,27 +85,41 @@ def extract_blockers_and_tasks(
     model: str | None = None,
 ) -> dict[str, Any]:
     """Call the LLM and validate its result, retrying one invalid result once."""
+    result, _ = extract_blockers_and_tasks_with_raw(call_notes, client=client, model=model)
+    return result
+
+
+def extract_blockers_and_tasks_with_raw(
+    call_notes: str,
+    *,
+    client: Any | None = None,
+    model: str | None = None,
+) -> tuple[dict[str, Any], str]:
+    """Return the validated result and the raw response used to produce it."""
     llm_client = client or _default_client()
     llm_model = model or OPENAI_MODEL
     if not llm_model:
         raise LLMTransformError("OPENAI_MODEL is not configured")
 
     last_error = "unknown validation error"
+    last_raw_response: str | None = None
     for attempt in range(2):
         try:
             content = _call_llm(llm_client, llm_model, call_notes)
+            last_raw_response = content
             try:
                 decoded = json.loads(content)
             except json.JSONDecodeError as exc:
                 raise OutputValidationError([f"result: must be valid JSON ({exc.msg})"]) from exc
             validated = validate_llm_result(decoded, call_notes)
-            return validated.model_dump()
+            return validated.model_dump(), content
         except (OutputValidationError, LLMTransformError) as exc:
             last_error = str(exc)
             if attempt == 0:
                 continue
             raise LLMTransformError(
-                f"LLM result invalid after 1 retry: {last_error}"
+                f"LLM result invalid after 1 retry: {last_error}",
+                raw_response=last_raw_response,
             ) from exc
 
     raise AssertionError("unreachable")

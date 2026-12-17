@@ -87,6 +87,55 @@ class LLMResult(BaseModel):
     tasks: list[Task]
 
 
+FINAL_STATUSES = {"Not ready", "Ready with open points", "Ready for Phase 1"}
+
+
+class FinalRecordFields(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    hubspot_deal_id: StrictStr
+    client_name: StrictStr
+    sales_rep: StrictStr
+    call_date: StrictStr
+    pos_system: StrictStr
+    cash_closing_tpvs: StrictStr
+    estimated_go_live: StrictStr
+    missing_requirements: StrictStr
+    blockers: StrictStr
+    tasks: StrictStr
+    handoff_status: StrictStr
+    phase_1_checklist: StrictStr
+    validation_status: StrictStr
+
+    @field_validator("handoff_status")
+    @classmethod
+    def validate_handoff_status(cls, value: str) -> str:
+        if value not in FINAL_STATUSES:
+            raise ValueError("must be Not ready, Ready with open points, or Ready for Phase 1")
+        return value
+
+    @field_validator("validation_status")
+    @classmethod
+    def validate_validation_status(cls, value: str) -> str:
+        if value != "Unvalidated":
+            raise ValueError("must be Unvalidated when sent by code")
+        return value
+
+
+class FinalRecord(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    fields: FinalRecordFields
+
+
+def validate_final_record(record: Any) -> FinalRecord:
+    """Validate the complete Airtable payload immediately before sending."""
+    try:
+        return FinalRecord.model_validate(record)
+    except ValidationError as exc:
+        raise OutputValidationError([_format_error(error) for error in exc.errors()]) from exc
+
+
 def _normalise_text(value: str) -> str:
     return re.sub(r"\s+", " ", value).strip().casefold()
 
