@@ -1,0 +1,17 @@
+{
+  "fields": {
+    "hubspot_deal_id": "9000000001",
+    "client_name": "Casa Lumbre",
+    "sales_rep": "Clara",
+    "call_date": "2026-12-14",
+    "pos_system": "TableFox",
+    "cash_closing_tpvs": "TPV-01, TPV-03",
+    "estimated_go_live": "2027-01-18",
+    "missing_requirements": "",
+    "blockers": "[pos_integration_gap] The integration does not sync discounts, which the client uses daily.\n[menu_structure] The menu in the POS has no categories.",
+    "tasks": "Ask the owner to reorganise the menu. (Owner: Clara)\nSend the owner the list of missing features. (Owner: MISSING)",
+    "handoff_status": "Ready with open points",
+    "phase_1_checklist": "Confirm cash closing TPVs: TPV-01, TPV-03\nResolve: The integration does not sync discounts, which the client uses daily.\nResolve: The menu in the POS has no categories.\nAsk about: printer_compatibility\nConfirm go-live date: 2027-01-18",
+    "validation_status": "Unvalidated"
+  }
+}

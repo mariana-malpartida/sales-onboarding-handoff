@@ -1,0 +1,14 @@
+{
+  "hubspot_deal_id": "9000000001",
+  "client_name": "Casa Lumbre",
+  "sales_rep": "Clara",
+  "call_date": "2026-12-14",
+  "pos_system": "TableFox",
+  "integration_token_received": true,
+  "bank_fuc_received": true,
+  "hardware_ready_to_ship": true,
+  "tpvs": ["TPV-01", "TPV-02", "TPV-03"],
+  "cash_closing_tpvs": ["TPV-01", "TPV-03"],
+  "estimated_go_live": "2027-01-18",
+  "call_notes": "The TableFox integration does not sync discounts and they use them every day. Menu in the POS has no categories, all items are in one list. Clara will ask the owner to reorganise it. Wifi is fine in the dining room and the terrace. Someone has to send the owner the list of missing features."
+}

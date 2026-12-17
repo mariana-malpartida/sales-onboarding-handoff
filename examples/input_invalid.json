@@ -1,0 +1,12 @@
+{
+  "hubspot_deal_id": "9000000002",
+  "client_name": "Bar Nube",
+  "sales_rep": "Clara",
+  "call_date": "2026-12-14",
+  "pos_system": "OldTill",
+  "integration_token_received": "yes",
+  "bank_fuc_received": true,
+  "hardware_ready_to_ship": true,
+  "tpvs": ["TPV-01", "TPV-02"],
+  "cash_closing_tpvs": ["TPV-05"]
+}

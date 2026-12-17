@@ -1,0 +1,37 @@
+{
+  "checks": {
+    "pos_integration_gap": {
+      "status": "blocker",
+      "description": "The integration does not sync discounts, which the client uses daily.",
+      "evidence": "The TableFox integration does not sync discounts and they use them every day"
+    },
+    "menu_structure": {
+      "status": "blocker",
+      "description": "The menu in the POS has no categories.",
+      "evidence": "Menu in the POS has no categories, all items are in one list"
+    },
+    "connectivity": {
+      "status": "no_issue",
+      "description": null,
+      "evidence": "Wifi is fine in the dining room and the terrace"
+    },
+    "printer_compatibility": {
+      "status": "not_mentioned",
+      "description": null,
+      "evidence": null
+    }
+  },
+  "other_blockers": [],
+  "tasks": [
+    {
+      "description": "Ask the owner to reorganise the menu.",
+      "owner": "Clara",
+      "evidence": "Clara will ask the owner to reorganise it"
+    },
+    {
+      "description": "Send the owner the list of missing features.",
+      "owner": null,
+      "evidence": "Someone has to send the owner the list of missing features"
+    }
+  ]
+}
