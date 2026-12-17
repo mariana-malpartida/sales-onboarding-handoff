@@ -3,7 +3,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from src.llm_transform import LLMTransformError, LLM_SYSTEM_PROMPT, extract_blockers_and_tasks
+from src.llm_transform import LLMTransformError, LLM_SYSTEM_PROMPT, _call_llm, extract_blockers_and_tasks
 
 
 CALL_NOTES = (
@@ -82,6 +82,7 @@ def test_prompt_contains_contract_interpretation_rules() -> None:
     assert "tickets and comandas cannot print" in LLM_SYSTEM_PROMPT
     assert "Use no_issue only when the notes clearly say" in LLM_SYSTEM_PROMPT
     assert "Never repeat a check blocker" in LLM_SYSTEM_PROMPT
+    assert "Missing integration token, bank FUC, or hardware is handled by code" in LLM_SYSTEM_PROMPT
     assert '"Someone", "we", and "alguien" are not owners' in LLM_SYSTEM_PROMPT
     assert "Write all descriptions in English" in LLM_SYSTEM_PROMPT
 
@@ -113,3 +114,26 @@ def test_missing_field_is_retried() -> None:
 
     assert result["tasks"][0]["owner"] == "Clara"
     assert len(fake.calls) == 2
+
+
+def test_llm_request_error_includes_type_and_short_reason_without_key(monkeypatch) -> None:
+    import src.llm_transform as transform
+
+    monkeypatch.setattr(transform, "OPENAI_API_KEY", "secret-openai-key")
+
+    class FailingClient:
+        chat = SimpleNamespace(
+            completions=SimpleNamespace(
+                create=lambda **kwargs: (_ for _ in ()).throw(
+                    RuntimeError("network unavailable; api_key=secret-openai-key")
+                )
+            )
+        )
+
+    with pytest.raises(LLMTransformError) as raised:
+        _call_llm(FailingClient(), "fake-model", CALL_NOTES)
+
+    message = str(raised.value)
+    assert "RuntimeError" in message
+    assert "network unavailable" in message
+    assert "secret-openai-key" not in message

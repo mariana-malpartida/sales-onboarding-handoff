@@ -81,6 +81,8 @@ Create a table named `Handoffs` in the selected base with these fields:
 | `phase_1_checklist` | Long text |
 | `validation_status` | Single select: `Unvalidated`, `Validated` |
 
+`estimated_go_live` is a Date field in Airtable and can be left empty when it is not known.
+
 Create an Airtable personal access token with access to the target base and record scopes `data.records:read` and `data.records:write`. Store it only in `AIRTABLE_TOKEN`.
 
 ## Run
@@ -110,6 +112,7 @@ Exit code `0` means success or skipped duplicate. Exit code `1` means failure.
 ## Tests
 
 Tests use fake LLM and Airtable responses. They never call external services or wait for real retry delays.
+The project was tested with `OPENAI_MODEL=gpt-5.4-mini`.
 
 ```bash
 python -m pytest

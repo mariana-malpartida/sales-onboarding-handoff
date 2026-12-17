@@ -8,7 +8,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable
 
-from .airtable_client import AirtableClient, CreateResult
+from .airtable_client import AirtableClient, AirtableError, CreateResult
 from .config import AIRTABLE_BASE_ID, AIRTABLE_TOKEN, OPENAI_MODEL
 from .input_validation import HandoffInput, InputValidationError, load_and_validate_input
 from .llm_transform import (
@@ -137,6 +137,7 @@ def run_integration(
     validation_result: dict[str, Any] = {"input": "not_run", "llm": "not_run", "final": "not_run"}
     raw_llm_response: Any = None
     airtable_result: Any = None
+    llm_started = False
 
     try:
         handoff = load_and_validate_input(input_path)
@@ -176,6 +177,7 @@ def run_integration(
         runner = llm_runner or (
             lambda notes: extract_blockers_and_tasks_with_raw(notes, model=OPENAI_MODEL)
         )
+        llm_started = True
         llm_data, raw_llm_response = runner(handoff.call_notes)
         validate_llm_result(llm_data, handoff.call_notes)
         validation_result["llm"] = "valid"
@@ -213,7 +215,9 @@ def run_integration(
     except (LLMTransformError, OutputValidationError, RuntimeError) as exc:
         if isinstance(exc, LLMTransformError) and exc.raw_response is not None:
             raw_llm_response = exc.raw_response
-        if isinstance(exc, OutputValidationError):
+        if not llm_started and isinstance(exc, (AirtableError, RuntimeError)):
+            validation_result["airtable"] = {"status": "failed", "error": str(exc)}
+        elif isinstance(exc, OutputValidationError):
             stage = "final" if validation_result["llm"] == "valid" else "llm"
             validation_result[stage] = {"status": "invalid", "errors": exc.errors}
         elif validation_result["llm"] == "not_run":

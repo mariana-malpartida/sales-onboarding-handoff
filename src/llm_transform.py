@@ -1,4 +1,5 @@
 import json
+import re
 from typing import Any
 
 from .config import OPENAI_API_KEY, OPENAI_MODEL
@@ -30,6 +31,7 @@ Use no_issue only when the notes clearly say that the topic is fine. If the note
 For not_mentioned, description and evidence are both null.
 
 Use other_blockers only for problems outside the four checks. Never repeat a check blocker there.
+Missing integration token, bank FUC, or hardware is handled by code; never list it in other_blockers. An action to obtain one of them is still a task.
 tasks is a list of objects with description, owner, and evidence. A task is an action someone still has to do. "Someone", "we", and "alguien" are not owners; use null for an unnamed task owner.
 Write all descriptions in English, even when the notes are in Spanish. The evidence must remain in the original language.
 Return empty lists when there are no other blockers or tasks."""
@@ -74,7 +76,18 @@ def _call_llm(client: Any, model: str, call_notes: str) -> str:
             response_format={"type": "json_object"},
         )
     except Exception as exc:
-        raise LLMTransformError("LLM request failed") from exc
+        reason = str(exc).strip().splitlines()[0][:200] or "no additional details"
+        if OPENAI_API_KEY:
+            reason = reason.replace(OPENAI_API_KEY, "[REDACTED]")
+        reason = re.sub(r"(?i)(bearer\s+)[^\s,;]+", r"\1[REDACTED]", reason)
+        reason = re.sub(
+            r"(?i)((?:api[_ -]?key|token|authorization)\s*[:=]\s*)[^\s,;]+",
+            r"\1[REDACTED]",
+            reason,
+        )
+        raise LLMTransformError(
+            f"LLM request failed: {type(exc).__name__}: {reason}"
+        ) from exc
     return _response_content(response)
 
 

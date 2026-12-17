@@ -1,0 +1,32 @@
+{
+  "input": {
+    "hubspot_deal_id": "9000000003",
+    "client_name": "Bar Marea",
+    "sales_rep": "Clara",
+    "call_date": "2026-12-15",
+    "pos_system": "ServiPoint",
+    "integration_token_received": true,
+    "bank_fuc_received": false,
+    "hardware_ready_to_ship": true,
+    "tpvs": [
+      "TPV-01",
+      "TPV-02"
+    ],
+    "cash_closing_tpvs": [
+      "TPV-01"
+    ],
+    "call_notes": "La impresora de cocina es solo USB, no soporta wifi. El wifi de la terraza es inestable. Falta recibir el FUC del banco, Clara lo pedirá al cliente. El menú en ServiPoint está bien organizado por categorías.",
+    "estimated_go_live": null
+  },
+  "raw_llm_response": "{\n  \"checks\": {\n    \"pos_integration_gap\": {\n      \"status\": \"not_mentioned\",\n      \"description\": null,\n      \"evidence\": null\n    },\n    \"menu_structure\": {\n      \"status\": \"no_issue\",\n      \"description\": null,\n      \"evidence\": \"El menú en ServiPoint está bien organizado por categorías.\"\n    },\n    \"connectivity\": {\n      \"status\": \"blocker\",\n      \"description\": \"The wifi is unstable.\",\n      \"evidence\": \"El wifi de la terraza es inestable.\"\n    },\n    \"printer_compatibility\": {\n      \"status\": \"blocker\",\n      \"description\": \"The kitchen printer is USB only and does not support wifi.\",\n      \"evidence\": \"La impresora de cocina es solo USB, no soporta wifi.\"\n    }\n  },\n  \"other_blockers\": [],\n  \"tasks\": [\n    {\n      \"description\": \"Obtain the bank FUC from the client.\",\n      \"owner\": \"Clara\",\n      \"evidence\": \"Falta recibir el FUC del banco, Clara lo pedirá al cliente.\"\n    }\n  ]\n}",
+  "validation_result": {
+    "input": "valid",
+    "llm": "valid",
+    "final": "valid"
+  },
+  "airtable_result": {
+    "dry_run": true,
+    "sent": false
+  },
+  "error": null
+}

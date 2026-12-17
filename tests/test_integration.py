@@ -29,6 +29,12 @@ class FakeAirtable:
         return CreateResult("rec_created", skipped=False)
 
 
+class LookupFailingAirtable(FakeAirtable):
+    def find_existing_record(self, deal_id: str) -> str | None:
+        self.find_calls += 1
+        raise AirtableError("Airtable lookup failed: SERVER_ERROR: unavailable")
+
+
 def fake_runner(notes: str) -> tuple[dict, str]:
     return valid_llm_data(), '{"checks":"raw response"}'
 
@@ -75,6 +81,31 @@ def test_duplicate_is_checked_before_llm_and_saved_in_evidence(tmp_path: Path) -
     assert llm_calls == []
     assert evidence["airtable_result"] == {"record_id": "rec_existing", "skipped": True}
     assert evidence["raw_llm_response"] is None
+
+
+def test_airtable_failure_before_llm_keeps_llm_not_run_and_records_airtable_error(tmp_path: Path) -> None:
+    airtable = LookupFailingAirtable()
+    llm_calls: list[str] = []
+
+    def unexpected_llm(notes: str) -> tuple[dict, str]:
+        llm_calls.append(notes)
+        raise AssertionError("LLM must not run after Airtable lookup failure")
+
+    result = run_integration(
+        ROOT / "examples/input_valid.json",
+        llm_runner=unexpected_llm,
+        airtable_client=airtable,
+        evidence_dir=tmp_path,
+    )
+
+    evidence = json.loads(result.evidence_path.read_text(encoding="utf-8"))
+    assert result.exit_code == 1
+    assert llm_calls == []
+    assert evidence["validation_result"]["llm"] == "not_run"
+    assert evidence["validation_result"]["airtable"] == {
+        "status": "failed",
+        "error": "Airtable lookup failed: SERVER_ERROR: unavailable",
+    }
 
 
 def test_missing_required_input_stops_before_airtable(tmp_path: Path) -> None:

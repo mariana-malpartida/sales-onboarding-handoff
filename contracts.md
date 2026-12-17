@@ -128,6 +128,7 @@ Rejected for four reasons: `OldTill` is not an integrated POS, `integration_toke
 ### The LLM must not invent
 
 Blockers, tasks, owners, dates, or features of the POS or the printers.
+Missing integration token, bank FUC, or hardware is handled by code and must never be listed in `other_blockers`. An action to obtain one of them may still be returned as a task.
 
 ### When information is missing
 
