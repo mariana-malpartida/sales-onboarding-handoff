@@ -1,0 +1,14 @@
+{
+  "hubspot_deal_id": "9000000003",
+  "client_name": "Bar Marea",
+  "sales_rep": "Clara",
+  "call_date": "2026-12-15",
+  "pos_system": "ServiPoint",
+  "integration_token_received": true,
+  "bank_fuc_received": false,
+  "hardware_ready_to_ship": true,
+  "tpvs": ["TPV-01", "TPV-02"],
+  "cash_closing_tpvs": ["TPV-01"],
+  "estimated_go_live": null,
+  "call_notes": "La impresora de cocina es solo USB, no soporta wifi. El wifi de la terraza es inestable. Falta recibir el FUC del banco, Clara lo pedirá al cliente. El menú en ServiPoint está bien organizado por categorías."
+}

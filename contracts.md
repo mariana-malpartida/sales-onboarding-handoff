@@ -195,7 +195,7 @@ Reject the result if it is not valid JSON, a field is missing, a value is not al
 | `call_date` | Date | Input |
 | `pos_system` | Single line text | Input |
 | `cash_closing_tpvs` | Single line text, may be empty | Input |
-| `estimated_go_live` | Date, may be empty | Input |
+| `estimated_go_live` | Date, or null if not known | Input |
 | `missing_requirements` | Long text, may be empty | Code |
 | `blockers` | Long text, may be empty | LLM |
 | `tasks` | Long text, may be empty | LLM |

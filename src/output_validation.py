@@ -99,7 +99,7 @@ class FinalRecordFields(BaseModel):
     call_date: StrictStr
     pos_system: StrictStr
     cash_closing_tpvs: StrictStr
-    estimated_go_live: StrictStr
+    estimated_go_live: StrictStr | None
     missing_requirements: StrictStr
     blockers: StrictStr
     tasks: StrictStr
@@ -112,6 +112,13 @@ class FinalRecordFields(BaseModel):
     def validate_handoff_status(cls, value: str) -> str:
         if value not in FINAL_STATUSES:
             raise ValueError("must be Not ready, Ready with open points, or Ready for Phase 1")
+        return value
+
+    @field_validator("call_date", "estimated_go_live")
+    @classmethod
+    def validate_date_values(cls, value: str | None) -> str | None:
+        if value == "":
+            raise ValueError("date fields must not be empty strings; use null when estimated_go_live is not known")
         return value
 
     @field_validator("validation_status")

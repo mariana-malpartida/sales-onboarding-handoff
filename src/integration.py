@@ -30,6 +30,7 @@ class IntegrationResult:
     record: dict[str, Any] | None
     evidence_path: Path
     error: str | None = None
+    record_id: str | None = None
 
 
 LLMRunner = Callable[[str], tuple[dict[str, Any], str]]
@@ -170,7 +171,7 @@ def run_integration(
                     airtable_result=airtable_result,
                     error=None,
                 )
-                return IntegrationResult(0, "skipped_duplicate", None, evidence_path)
+                return IntegrationResult(0, "skipped_duplicate", None, evidence_path, record_id=existing_id)
 
         runner = llm_runner or (
             lambda notes: extract_blockers_and_tasks_with_raw(notes, model=OPENAI_MODEL)
@@ -208,7 +209,7 @@ def run_integration(
             error=None,
         )
         status = "skipped_duplicate" if created.skipped else "created"
-        return IntegrationResult(0, status, record, evidence_path)
+        return IntegrationResult(0, status, record, evidence_path, record_id=created.record_id)
     except (LLMTransformError, OutputValidationError, RuntimeError) as exc:
         if isinstance(exc, LLMTransformError) and exc.raw_response is not None:
             raw_llm_response = exc.raw_response
@@ -240,9 +241,11 @@ def main(argv: list[str] | None = None) -> int:
         print("Dry run succeeded; Airtable was not contacted.")
         print(json.dumps(result.record, ensure_ascii=False, indent=2))
     elif result.status == "created":
-        print(f"Created Airtable record: {result.evidence_path}")
+        print(f"Created Airtable record ID: {result.record_id}")
+        print(f"Evidence: {result.evidence_path}")
     elif result.status == "skipped_duplicate":
-        print("Skipped duplicate Airtable record.")
+        print(f"Skipped duplicate; existing Airtable record ID: {result.record_id}")
+        print(f"Evidence: {result.evidence_path}")
     else:
         print(f"Run failed: {result.error}", file=sys.stderr)
     return result.exit_code

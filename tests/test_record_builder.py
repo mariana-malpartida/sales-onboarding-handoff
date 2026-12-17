@@ -82,3 +82,13 @@ def test_ready_with_open_points_for_blocker_not_mentioned_or_unowned_task() -> N
     record = build_record(example_input(), example_llm_result())
 
     assert record["fields"]["handoff_status"] == "Ready with open points"
+
+
+def test_not_ready_input_sends_null_for_unknown_go_live_date() -> None:
+    data = json.loads((ROOT / "examples/input_not_ready.json").read_text(encoding="utf-8"))
+    handoff = HandoffInput.model_validate(data)
+
+    record = build_record(handoff, example_llm_result())
+
+    assert record["fields"]["estimated_go_live"] is None
+    assert record["fields"]["handoff_status"] == "Not ready"

@@ -85,7 +85,7 @@ def build_record(handoff: HandoffInput, llm_result: LLMResult) -> dict[str, Any]
         "call_date": handoff.call_date,
         "pos_system": handoff.pos_system,
         "cash_closing_tpvs": ", ".join(handoff.cash_closing_tpvs),
-        "estimated_go_live": handoff.estimated_go_live or "",
+        "estimated_go_live": handoff.estimated_go_live,
         "missing_requirements": "\n".join(missing),
         "blockers": "\n".join(f"{label} {description}" for label, description in blockers),
         "tasks": _format_tasks(llm_result),

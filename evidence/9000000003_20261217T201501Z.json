@@ -1,0 +1,32 @@
+{
+  "input": {
+    "hubspot_deal_id": "9000000003",
+    "client_name": "Bar Marea",
+    "sales_rep": "Clara",
+    "call_date": "2026-12-15",
+    "pos_system": "ServiPoint",
+    "integration_token_received": true,
+    "bank_fuc_received": false,
+    "hardware_ready_to_ship": true,
+    "tpvs": [
+      "TPV-01",
+      "TPV-02"
+    ],
+    "cash_closing_tpvs": [
+      "TPV-01"
+    ],
+    "call_notes": "La impresora de cocina es solo USB, no soporta wifi. El wifi de la terraza es inestable. Falta recibir el FUC del banco, Clara lo pedirá al cliente. El menú en ServiPoint está bien organizado por categorías.",
+    "estimated_go_live": null
+  },
+  "raw_llm_response": "{\"checks\":{\"pos_integration_gap\":{\"status\":\"not_mentioned\",\"description\":null,\"evidence\":null},\"menu_structure\":{\"status\":\"no_issue\",\"description\":null,\"evidence\":\"El menú en ServiPoint está bien organizado por categorías.\"},\"connectivity\":{\"status\":\"blocker\",\"description\":\"The terrace Wi-Fi is unstable.\",\"evidence\":\"El wifi de la terraza es inestable.\"},\"printer_compatibility\":{\"status\":\"blocker\",\"description\":\"The kitchen printer is USB-only and does not support Wi-Fi.\",\"evidence\":\"La impresora de cocina es solo USB, no soporta wifi.\"}},\"other_blockers\":[],\"tasks\":[{\"description\":\"Obtain the bank FUC from the client.\",\"owner\":\"Clara\",\"evidence\":\"Falta recibir el FUC del banco, Clara lo pedirá al cliente.\"}]}",
+  "validation_result": {
+    "input": "valid",
+    "llm": "valid",
+    "final": "valid"
+  },
+  "airtable_result": {
+    "record_id": "recHMv9ZdNnAlLy0M",
+    "skipped": false
+  },
+  "error": null
+}

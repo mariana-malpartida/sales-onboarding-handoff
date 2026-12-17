@@ -121,3 +121,11 @@ def test_rejected_final_record_is_not_accepted() -> None:
     assert "fields.sales_rep" in message
     assert "handoff_status" in message
     assert "validation_status" in message
+
+
+def test_empty_string_is_rejected_for_date_fields() -> None:
+    record = json.loads((ROOT / "examples/output_valid.json").read_text(encoding="utf-8"))
+    record["fields"]["estimated_go_live"] = ""
+
+    with pytest.raises(OutputValidationError, match="date fields must not be empty strings"):
+        validate_final_record(record)
