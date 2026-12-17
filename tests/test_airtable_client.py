@@ -39,7 +39,6 @@ def client(session: FakeSession, sleeps: list[float] | None = None) -> AirtableC
         session=session,
         timeout=3.5,
         sleep_fn=(sleeps if sleeps is not None else []).append,
-        retry_delay_seconds=0.25,
     )
 
 
@@ -93,7 +92,7 @@ def test_retryable_create_failure_checks_for_duplicate_before_retry() -> None:
     assert result.record_id == "rec_created"
     assert result.skipped is False
     assert [call["method"] for call in session.calls] == ["GET", "POST", "GET", "POST"]
-    assert sleeps == [0.25]
+    assert sleeps == [1.0]
 
 
 def test_retryable_create_failure_returns_record_found_before_retry() -> None:
@@ -109,7 +108,7 @@ def test_retryable_create_failure_returns_record_found_before_retry() -> None:
     assert result.record_id == "rec_saved_after_timeout"
     assert result.skipped is True
     assert [call["method"] for call in session.calls] == ["GET", "POST", "GET"]
-    assert sleeps == [0.25]
+    assert sleeps == [30.0]
 
 
 @pytest.mark.parametrize("failure", [requests.Timeout(), FakeResponse(503, {})])
@@ -128,16 +127,39 @@ def test_retryable_failures_are_retried_twice_without_real_wait(failure: object)
         client(session, sleeps).create_record(FIELDS)
 
     assert [call["method"] for call in session.calls] == ["GET", "POST", "GET", "POST", "GET", "POST"]
-    assert sleeps == [0.25, 0.25]
+    assert sleeps == [1.0, 1.0]
 
 
 def test_non_retryable_failure_stops_without_retry() -> None:
-    session = FakeSession([FakeResponse(200, {"records": []}), FakeResponse(401, {})])
+    session = FakeSession([
+        FakeResponse(200, {"records": []}),
+        FakeResponse(401, {"error": {"type": "AUTHENTICATION_REQUIRED", "message": "Invalid token"}}),
+    ])
 
-    with pytest.raises(AirtableError, match="HTTP 401"):
+    with pytest.raises(AirtableError, match="HTTP 401: AUTHENTICATION_REQUIRED: Invalid token"):
         client(session).create_record(FIELDS)
 
     assert [call["method"] for call in session.calls] == ["GET", "POST"]
+
+
+def test_non_retryable_error_includes_type_and_message_without_token() -> None:
+    secret = "token-that-must-not-appear-in-errors"
+    session = FakeSession([
+        FakeResponse(401, {
+            "error": {
+                "type": "AUTHENTICATION_REQUIRED",
+                "message": f"The credential {secret} is invalid",
+            }
+        })
+    ])
+
+    with pytest.raises(AirtableError) as raised:
+        client(session).find_existing_record(DEAL_ID)
+
+    message = str(raised.value)
+    assert "AUTHENTICATION_REQUIRED" in message
+    assert "The credential" in message
+    assert secret not in message
 
 
 def test_timeout_failure_does_not_expose_token() -> None:

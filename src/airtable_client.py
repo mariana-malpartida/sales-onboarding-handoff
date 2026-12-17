@@ -6,7 +6,8 @@ import requests
 
 
 AIRTABLE_API_URL = "https://api.airtable.com/v0"
-RETRYABLE_STATUS_CODES = {429}
+RATE_LIMIT_RETRY_DELAY_SECONDS = 30.0
+OTHER_RETRY_DELAY_SECONDS = 1.0
 
 
 class AirtableError(RuntimeError):
@@ -14,8 +15,9 @@ class AirtableError(RuntimeError):
 
 
 class _RetryableAirtableError(Exception):
-    def __init__(self, reason: str):
+    def __init__(self, reason: str, delay_seconds: float):
         self.reason = reason
+        self.delay_seconds = delay_seconds
 
 
 @dataclass(frozen=True)
@@ -33,7 +35,6 @@ class AirtableClient:
         session: Any | None = None,
         timeout: float = 10.0,
         sleep_fn: Callable[[float], None] = time.sleep,
-        retry_delay_seconds: float = 1.0,
         max_retries: int = 2,
     ) -> None:
         self.base_id = base_id
@@ -41,7 +42,6 @@ class AirtableClient:
         self.session = session or requests.Session()
         self.timeout = timeout
         self.sleep_fn = sleep_fn
-        self.retry_delay_seconds = retry_delay_seconds
         self.max_retries = max_retries
 
     @property
@@ -69,15 +69,42 @@ class AirtableClient:
                 **kwargs,
             )
         except requests.Timeout as exc:
-            raise _RetryableAirtableError("timeout") from exc
+            raise _RetryableAirtableError("timeout", OTHER_RETRY_DELAY_SECONDS) from exc
         except requests.RequestException as exc:
             raise AirtableError("Airtable request failed") from exc
 
         if response.status_code == 429 or response.status_code >= 500:
-            raise _RetryableAirtableError(f"HTTP {response.status_code}")
+            delay = (
+                RATE_LIMIT_RETRY_DELAY_SECONDS
+                if response.status_code == 429
+                else OTHER_RETRY_DELAY_SECONDS
+            )
+            raise _RetryableAirtableError(f"HTTP {response.status_code}", delay)
         if response.status_code < 200 or response.status_code >= 300:
-            raise AirtableError(f"Airtable request failed with HTTP {response.status_code}")
+            error_type, message = self._error_details(response)
+            raise AirtableError(
+                f"Airtable request failed with HTTP {response.status_code}: "
+                f"{error_type}: {message}"
+            )
         return response
+
+    def _error_details(self, response: Any) -> tuple[str, str]:
+        try:
+            payload = response.json()
+        except (ValueError, TypeError):
+            return "unknown", "Airtable returned no readable error message"
+
+        error = payload.get("error") if isinstance(payload, dict) else None
+        if isinstance(error, dict):
+            error_type = error.get("type", "unknown")
+            message = error.get("message", "Airtable returned no error message")
+        else:
+            error_type = "unknown"
+            message = "Airtable returned no structured error"
+
+        safe_type = str(error_type).replace(self.token, "[redacted]")
+        safe_message = str(message).replace(self.token, "[redacted]")
+        return safe_type, safe_message
 
     @staticmethod
     def _response_json(response: Any) -> dict[str, Any]:
@@ -116,7 +143,7 @@ class AirtableClient:
                     raise AirtableError(
                         f"Airtable lookup failed after {self.max_retries} retries ({exc.reason})"
                     ) from exc
-                self.sleep_fn(self.retry_delay_seconds)
+                self.sleep_fn(exc.delay_seconds)
         raise AssertionError("unreachable")
 
     def _create_once(self, fields: dict[str, Any]) -> str:
@@ -151,7 +178,7 @@ class AirtableClient:
                         f"Airtable create failed after {self.max_retries} retries ({exc.reason})"
                     ) from exc
 
-                self.sleep_fn(self.retry_delay_seconds)
+                self.sleep_fn(exc.delay_seconds)
                 existing_record_id = self.find_existing_record(hubspot_deal_id)
                 if existing_record_id is not None:
                     return CreateResult(record_id=existing_record_id, skipped=True)
